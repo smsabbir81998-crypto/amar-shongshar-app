@@ -1,0 +1,17 @@
+{
+  "name": "amar-shongshar",
+  "version": "1.0.0",
+  "description": "আমার সংসার - বাজার ও বাকি খাতা (SM Official Dev Studio)",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}
