@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>আমার সংসার - বাজার ও বাকি খাতা</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #be185d;
+      --primary-light: #f472b6;
+      --primary-soft: #fce7f3;
+      --accent: #d97706;
+      --success: #059669;
+      --danger: #e11d48;
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --text: #3b0764;
+      --muted: #831843b3;
+      --border: #fbcfe8;
+      --shadow: 0 4px 14px rgba(190, 24, 93, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 95px;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      box-shadow: 0 0 24px rgba(190, 24, 93, 0.06);
+    }
+
+    header {
+      background: linear-gradient(135deg, #be185d 0%, #db2777 100%);
+      color: #fff;
+      padding: 18px 20px 22px;
+      border-radius: 0 0 24px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(190, 24, 93, 0.2);
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header span { font-size: 13px; opacity: 0.92; }
+    .badge-offline {
+      background: rgba(255,255,255,0.22);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .container { padding: 16px; }
+    .screen { display: none; animation: fadeIn 0.25s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .summary-card {
+      background: var(--card);
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .summary-card .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .summary-card .amount {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .summary-card.due .amount { color: var(--danger); }
+
+    .budget-card {
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .budget-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .budget-edit {
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--primary-soft);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f472b6, #be185d);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .action-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s;
+    }
+    .action-btn:active { transform: scale(0.96); }
+    .action-btn.voice {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+    .action-btn .icon { display: block; font-size: 20px; margin-bottom: 3px; }
+
+    .chips-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .chips-wrap::-webkit-scrollbar { display: none; }
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(190, 24, 93, 0.05);
+    }
+    .chip:active { background: var(--primary-soft); }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .list-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(190, 24, 93, 0.04);
+    }
+    .list-info h4 { font-size: 15px; font-weight: 600; }
+    .list-info p { font-size: 12px; color: var(--muted); }
+    .list-contact-actions { display: flex; gap: 6px; margin-top: 5px; }
+    .contact-badge {
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .list-amount { text-align: right; }
+    .list-amount .price { font-size: 16px; font-weight: 700; color: var(--text); }
+    .list-amount .price.due { color: var(--danger); }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .dev-card {
+      background: linear-gradient(135deg, #3b0764 0%, #be185d 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 6px 16px rgba(190, 24, 93, 0.15);
+    }
+    .dev-card h4 { font-size: 16px; margin-bottom: 4px; color: #fce7f3; }
+    .dev-card p { font-size: 12px; opacity: 0.85; line-height: 1.5; margin-bottom: 12px; }
+    .dev-links { display: flex; gap: 10px; }
+    .dev-btn-link {
+      flex: 1;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .dev-btn-link:active { background: rgba(255,255,255,0.35); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: #fffafb;
+      color: var(--text);
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #be185d 0%, #db2777 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(190, 24, 93, 0.25);
+    }
+    .btn-outline {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 12px;
+      z-index: 20;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 16px rgba(190, 24, 93, 0.08);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      gap: 2px;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .nav-item .nav-icon { font-size: 19px; }
+    .fab-voice {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #be185d 0%, #db2777 100%);
+      color: #fff;
+      border: 4px solid #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -28px;
+      box-shadow: 0 6px 14px rgba(190, 24, 93, 0.35);
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 7, 100, 0.45);
+      z-index: 30;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .close-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .voice-box { text-align: center; padding: 10px 0; }
+    .mic-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #be185d 0%, #db2777 100%);
+      color: #fff;
+      font-size: 32px;
+      border: none;
+      margin: 10px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mic-circle.listening {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      70% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .transcript-box {
+      background: #fff5f7;
+      border: 1.5px dashed var(--primary-light);
+      padding: 12px;
+      border-radius: 12px;
+      min-height: 52px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>🌸 আমার সংসার</h1>
+      <span id="current-date">আজ</span>
+    </div>
+    <span class="badge-offline">অফলাইন সেভ</span>
+  </header>
+
+  <div class="container">
+    <div id="screen-home" class="screen active">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="label">এই মাসের খরচ</div>
+          <div class="amount" id="total-expense">৳০</div>
+        </div>
+        <div class="summary-card due">
+          <div class="label">দোকানের বাকি</div>
+          <div class="amount" id="total-due">৳০</div>
+        </div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-header">
+          <span id="budget-text">মাসিক বাজেট: ৳১৫,০০০</span>
+          <span class="budget-edit" onclick="setMonthlyBudget()">বদলাতে ট্যাপ করুন</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="budget-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="action-btn" onclick="openExpenseModal()">
+          <span class="icon">🛍️</span>খরচ লিখুন
+        </div>
+        <div class="action-btn voice" onclick="openVoiceModal()">
+          <span class="icon">🎤</span>মুখে বলুন
+        </div>
+        <div class="action-btn" onclick="openDueModal()">
+          <span class="icon">📒</span>বাকি খাতা
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom: 6px;">
+        <span>দ্রুত যোগ করুন (১-ট্যাপ)</span>
+      </div>
+      <div class="chips-wrap">
+        <div class="chip" onclick="quickAdd('চাল', 'কাঁচাবাজার ও মুদি')">🍚 চাল</div>
+        <div class="chip" onclick="quickAdd('আলু ও পেঁয়াজ', 'কাঁচাবাজার ও মুদি')">🥔 আলু-পেঁয়াজ</div>
+        <div class="chip" onclick="quickAdd('সয়াবিন তেল', 'কাঁচাবাজার ও মুদি')">🫗 তেল</div>
+        <div class="chip" onclick="quickAdd('মাছ/মাংস', 'কাঁচাবাজার ও মুদি')">🐟 মাছ/মাংস</div>
+        <div class="chip" onclick="quickAdd('দুধ ও ডিম', 'কাঁচাবাজার ও মুদি')">🥚 দুধ-ডিম</div>
+        <div class="chip" onclick="quickAdd('গ্যাস বিল', 'গ্যাস ও বিদ্যুৎ বিল')">🔥 গ্যাস বিল</div>
+        <div class="chip" onclick="quickAdd('রিকশা ভাড়া', 'যাতায়াত')">🛺 রিকশা</div>
+        <div class="chip" onclick="quickAdd('বাচ্চাদের খরচ', 'সন্তান ও শিক্ষা')">🎒 বাচ্চাদের খরচ</div>
+      </div>
+
+      <div class="section-title">
+        <span>সাম্প্রতিক হিসাব</span>
+        <span style="font-size: 12px; color: var(--muted);" id="expense-count">০টি এন্ট্রি</span>
+      </div>
+      <div id="expense-list"></div>
+    </div>
+
+    <div id="screen-due" class="screen">
+      <div class="section-title">
+        <span>দোকানের বাকি খাতা</span>
+        <button onclick="openDueModal()" style="background:var(--primary); color:#fff; border:none; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer;">+ নতুন বাকি</button>
+      </div>
+      <div id="due-list"></div>
+    </div>
+
+    <div id="screen-report" class="screen">
+      <div class="summary-card" style="margin-bottom: 16px;">
+        <div class="label" style="font-size: 15px; font-weight: 700; color: var(--text);">খরচের খাত অনুযায়ী হিসাব</div>
+        <div id="report-bars" style="margin-top: 14px;"></div>
+      </div>
+      <button class="btn-primary" onclick="exportBackup()">হিসাবের ব্যাকআপ ডাউনলোড করুন (JSON)</button>
+      <button class="btn-outline" onclick="clearAllData()">সব হিসাব মুছে নতুন করে শুরু করুন</button>
+    </div>
+
+    <div id="screen-settings" class="screen">
+      <div class="list-card" style="display: block;">
+        <h4 style="margin-bottom: 6px; color: var(--primary);">🌸 আমার সংসার (ভার্সন ১.১)</h4>
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.6;">
+          সংসারের প্রতিদিনের বাজার, বাজেট এবং দোকানের বাকির হিসাব সহজে রাখার জন্য এই অ্যাপটি তৈরি। আপনার সব তথ্য ফোনেই নিরাপদ ও অফলাইনে সেভ থাকে।
+        </p>
+      </div>
+
+      <div class="dev-card">
+        <h4>🛠️ ডেভেলপার পরিচিতি</h4>
+        <p style="font-weight: 600; color: #fdf2f8; margin-bottom: 4px;">SM Official Dev Studio</p>
+        <p>আপনার কোনো মতামত, সমস্যা বা নতুন ফিচারের পরামর্শ থাকলে সরাসরি যোগাযোগ করুন:</p>
+        <div class="dev-links">
+          <a href="tel:+8801798383883" class="dev-btn-link">📞 সরাসরি কল</a>
+          <a href="https://wa.me/8801798383883?text=আমার%20সংসার%20অ্যাপ%20সম্পর্কে" target="_blank" class="dev-btn-link">💬 হোয়াটসঅ্যাপ</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">🏠</span>হোম
+    </button>
+    <button class="nav-item" onclick="switchTab('due', this)">
+      <span class="nav-icon">📒</span>বাকি খাতা
+    </button>
+    <button class="fab-voice" onclick="openVoiceModal()" title="মুখে বলে লিখুন">🎤</button>
+    <button class="nav-item" onclick="switchTab('report', this)">
+      <span class="nav-icon">📊</span>রিপোর্ট
+    </button>
+    <button class="nav-item" onclick="switchTab('settings', this)">
+      <span class="nav-icon">⚙️</span>সেটিংস
+    </button>
+  </nav>
+
+  <div id="modal-expense" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="color: var(--primary);">🛍️ নতুন খরচ লিখুন</h3>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>কী কিনেছেন বা কী খরচ?</label>
+        <input type="text" id="exp-title" placeholder="যেমন: চাল, সবজি, রিকশা ভাড়া">
+      </div>
+      <div class="form-group">
+        <label>কত টাকা? (৳)</label>
+        <input type="number" id="exp-amount" placeholder="যেমন: 150">
+      </div>
+      <div class="form-group">
+        <label>ক্যাটাগরি বেছে নিন</label>
+        <select id="exp-category">
+          <option value="কাঁচাবাজার ও মুদি">কাঁচাবাজার ও মুদি</option>
+          <option value="গ্যাস ও বিদ্যুৎ বিল">গ্যাস ও বিদ্যুৎ বিল</option>
+          <option value="সন্তান ও শিক্ষা">সন্তান ও শিক্ষা</option>
+          <option value="যাতায়াত">যাতায়াত</option>
+          <option value="চিকিৎসা ও ওষুধ">চিকিৎসা ও ওষুধ</option>
+          <option value="সংসারের অন্যান্য">সংসারের অন্যান্য</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="saveExpense()">সেভ করুন</button>
+    </div>
+  </div>
+
+  <div id="modal-due" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="color: var(--danger);">📒 দোকানের বাকি লিখুন</h3>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="form-group">
+        <label>দোকানের নাম</label>
+        <input type="text" id="due-shop" placeholder="যেমন: করিম চাচার মুদি দোকান">
+      </div>
+      <div class="form-group">
+        <label>দোকানদারের মোবাইল নম্বর (ঐচ্ছিক)</label>
+        <input type="tel" id="due-phone" placeholder="যেমন: 017XXXXXXXX">
+      </div>
+      <div class="form-group">
+        <label>বাকির পরিমাণ (৳)</label>
+        <input type="number" id="due-amount" placeholder="যেমন: 500">
+      </div>
+      <div class="form-group">
+        <label>কী নিয়েছেন? (ঐচ্ছিক)</label>
+        <input type="text" id="due-note" placeholder="যেমন: তেল ও চিনি">
+      </div>
+      <button class="btn-primary" style="background: var(--danger);" onclick="saveDue()">বাকি হিসেবে সেভ করুন</button>
+    </div>
+  </div>
+
+  <div id="modal-voice" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="color: var(--primary);">🎤 মুখে বলে হিসাব লিখুন</h3>
+        <button class="close-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="voice-box">
+        <p style="font-size: 13px; color: var(--muted);">মাইকে চাপ দিয়ে বলুন: <b>"আলু ৪০ টাকা"</b></p>
+        <button id="mic-btn" class="mic-circle" onclick="toggleVoice()">🎤</button>
+        <div id="voice-status" style="font-size: 13px; color: var(--primary); margin-bottom: 10px; font-weight: 600;">কথা বলার জন্য মাইকে চাপ দিন</div>
+        <div class="transcript-box" id="voice-transcript">এখানে আপনার কথা দেখাবে...</div>
+        <button class="btn-primary" onclick="parseAndSaveVoice()">হিসাবটি সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let expenses = JSON.parse(localStorage.getItem('shongshar_expenses')) || [];
+    let dues = JSON.parse(localStorage.getItem('shongshar_dues')) || [];
+    let monthlyBudget = parseFloat(localStorage.getItem('shongshar_budget')) || 15000;
+    let recognition;
+    let isListening = false;
+    let finalTranscript = '';
+
+    document.getElementById('current-date').innerText = new Date().toLocaleDateString('bn-BD', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+    function toBanglaNumber(num) {
+      const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return num.toString().replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function setMonthlyBudget() {
+      const val = prompt('এই মাসের মোট সংসারের বাজেট কত টাকা?', monthlyBudget);
+      if (val && parseFloat(val) > 0) {
+        monthlyBudget = parseFloat(val);
+        localStorage.setItem('shongshar_budget', monthlyBudget);
+        renderAll();
+      }
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+      if (recognition && isListening) recognition.stop();
+    }
+    function openExpenseModal() {
+      document.getElementById('modal-expense').classList.add('active');
+    }
+    function openDueModal() {
+      document.getElementById('modal-due').classList.add('active');
+    }
+    function openVoiceModal() {
+      finalTranscript = '';
+      document.getElementById('voice-transcript').innerText = 'এখানে আপনার কথা দেখাবে...';
+      document.getElementById('voice-status').innerText = 'কথা বলার জন্য মাইকে চাপ দিন';
+      document.getElementById('modal-voice').classList.add('active');
+    }
+
+    function quickAdd(title, category) {
+      document.getElementById('exp-title').value = title;
+      document.getElementById('exp-category').value = category;
+      document.getElementById('exp-amount').value = '';
+      openExpenseModal();
+      setTimeout(() => document.getElementById('exp-amount').focus(), 200);
+    }
+
+    function saveExpense() {
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const category = document.getElementById('exp-category').value;
+
+      if (!title || !amount || amount <= 0) {
+        alert('সঠিক বিবরণ ও টাকার পরিমাণ লিখুন।');
+        return;
+      }
+      expenses.unshift({
+        id: Date.now(), title, amount, category,
+        date: new Date().toLocaleDateString('bn-BD')
+      });
+      localStorage.setItem('shongshar_expenses', JSON.stringify(expenses));
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      closeModals();
+      renderAll();
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      localStorage.setItem('shongshar_expenses', JSON.stringify(expenses));
+      renderAll();
+    }
+
+    function saveDue() {
+      const shop = document.getElementById('due-shop').value.trim();
+      const phone = document.getElementById('due-phone').value.trim();
+      const amount = parseFloat(document.getElementById('due-amount').value);
+      const note = document.getElementById('due-note').value.trim() || 'বাকি হিসাব';
+
+      if (!shop || !amount || amount <= 0) {
+        alert('দোকানের নাম ও টাকার পরিমাণ লিখুন।');
+        return;
+      }
+      dues.unshift({
+        id: Date.now(), shop, phone, amount, note,
+        date: new Date().toLocaleDateString('bn-BD')
+      });
+      localStorage.setItem('shongshar_dues', JSON.stringify(dues));
+      document.getElementById('due-shop').value = '';
+      document.getElementById('due-phone').value = '';
+      document.getElementById('due-amount').value = '';
+      document.getElementById('due-note').value = '';
+      closeModals();
+      renderAll();
+    }
+
+    function payDue(id) {
+      if (confirm('আপনি কি এই বাকিটি পরিশোধিত হিসেবে মুছে ফেলতে চান?')) {
+        dues = dues.filter(d => d.id !== id);
+        localStorage.setItem('shongshar_dues', JSON.stringify(dues));
+        renderAll();
+      }
+    }
+
+    function toggleVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('আপনার ব্রাউজার ভয়েস এন্ট্রি সাপোর্ট করে না। দয়া করে Google Chrome ব্যবহার করুন।');
+        return;
+      }
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'bn-BD';
+        recognition.interimResults = true;
+        recognition.onstart = () => {
+          isListening = true;
+          document.getElementById('mic-btn').classList.add('listening');
+          document.getElementById('voice-status').innerText = 'শুনছি... কথা বলুন';
+        };
+        recognition.onresult = (e) => {
+          let text = '';
+          for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+          finalTranscript = text;
+          document.getElementById('voice-transcript').innerText = text;
+        };
+        recognition.onerror = () => {
+          document.getElementById('voice-status').innerText = 'শুনতে সমস্যা হয়েছে, আবার চেষ্টা করুন।';
+        };
+        recognition.onend = () => {
+          isListening = false;
+          document.getElementById('mic-btn').classList.remove('listening');
+          document.getElementById('voice-status').innerText = 'হয়ে গেলে "হিসাবটি সেভ করুন" বাটনে চাপ দিন';
+        };
+      }
+      if (isListening) recognition.stop();
+      else recognition.start();
+    }
+
+    function parseAndSaveVoice() {
+      const text = finalTranscript.trim();
+      if (!text) { alert('কোনো কথা পাওয়া যায়নি।'); return; }
+      const engText = text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+      const numMatch = engText.match(/\d+/);
+      const amount = numMatch ? parseFloat(numMatch[0]) : 0;
+      if (!amount) { alert('কথার মধ্যে টাকার পরিমাণ পাওয়া যায়নি। যেমন বলুন: "আলু ৪০ টাকা"'); return; }
+
+      let category = 'কাঁচাবাজার ও মুদি';
+      if (text.includes('রিকশা') || text.includes('ভাড়া') || text.includes('বাস')) category = 'যাতায়াত';
+      else if (text.includes('বিল') || text.includes('বিদ্যুৎ') || text.includes('গ্যাস')) category = 'গ্যাস ও বিদ্যুৎ বিল';
+      else if (text.includes('ওষুধ') || text.includes('ডাক্তার')) category = 'চিকিৎসা ও ওষুধ';
+      else if (text.includes('স্কুল') || text.includes('বাচ্চা') || text.includes('খাতা')) category = 'সন্তান ও শিক্ষা';
+
+      const cleanTitle = text.replace(/[০-৯\d]+|টাকা/g, '').trim() || category;
+      expenses.unshift({
+        id: Date.now(), title: cleanTitle, amount, category,
+        date: new Date().toLocaleDateString('bn-BD')
+      });
+      localStorage.setItem('shongshar_expenses', JSON.stringify(expenses));
+      closeModals();
+      renderAll();
+    }
+
+    function renderAll() {
+      const totalExp = expenses.reduce((sum, e) => sum + e.amount, 0);
+      const totalDue = dues.reduce((sum, d) => sum + d.amount, 0);
+      const budgetPct = Math.min(100, Math.round((totalExp / monthlyBudget) * 100));
+
+      document.getElementById('total-expense').innerText = '৳' + toBanglaNumber(totalExp);
+      document.getElementById('total-due').innerText = '৳' + toBanglaNumber(totalDue);
+      document.getElementById('budget-text').innerText = `মাসিক বাজেট: ৳${toBanglaNumber(monthlyBudget)} (${toBanglaNumber(budgetPct)}% খরচ)`;
+      document.getElementById('budget-fill').style.width = budgetPct + '%';
+      document.getElementById('expense-count').innerText = toBanglaNumber(expenses.length) + 'টি এন্ট্রি';
+
+      const expContainer = document.getElementById('expense-list');
+      if (expenses.length === 0) {
+        expContainer.innerHTML = '<div class="empty-state">এখনো কোনো খরচ যোগ করা হয়নি। উপরের বাটন থেকে যোগ করুন!</div>';
+      } else {
+        expContainer.innerHTML = expenses.map(e => `
+          <div class="list-card">
+            <div class="list-info">
+              <h4>${e.title}</h4>
+              <p>${e.category} • ${e.date}</p>
+            </div>
+            <div class="list-amount">
+              <div class="price">৳${toBanglaNumber(e.amount)}</div>
+              <button class="del-btn" onclick="deleteExpense(${e.id})">মুছুন</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const dueContainer = document.getElementById('due-list');
+      if (dues.length === 0) {
+        dueContainer.innerHTML = '<div class="empty-state">আলহামদুলিল্লাহ, কোনো দোকানের বাকি নেই!</div>';
+      } else {
+        dueContainer.innerHTML = dues.map(d => {
+          let contactHtml = '';
+          if (d.phone) {
+            contactHtml = `
+              <div class="list-contact-actions">
+                <a href="tel:${d.phone}" class="contact-badge">📞 কল</a>
+                <a href="https://wa.me/88${d.phone}?text=আসসালামু%20আলাইকুম%2C%20দোকানের%20বাকি%20৳${d.amount}%20হিসাব%20রয়েছে" target="_blank" class="contact-badge" style="background:#dcfce7; color:#15803d;">💬 মেসেজ</a>
+              </div>
+            `;
+          }
+          return `
+            <div class="list-card">
+              <div class="list-info">
+                <h4>${d.shop}</h4>
+                <p>${d.note} • ${d.date}</p>
+                ${contactHtml}
+              </div>
+              <div class="list-amount">
+                <div class="price due">৳${toBanglaNumber(d.amount)}</div>
+                <button class="del-btn" style="color: var(--success);" onclick="payDue(${d.id})">পরিশোধ করুন</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const reportContainer = document.getElementById('report-bars');
+      const cats = {};
+      expenses.forEach(e => cats[e.category] = (cats[e.category] || 0) + e.amount);
+      if (totalExp === 0) {
+        reportContainer.innerHTML = '<div class="empty-state">রিপোর্ট দেখার মতো কোনো খরচ নেই।</div>';
+      } else {
+        reportContainer.innerHTML = Object.keys(cats).map(cat => {
+          const pct = Math.round((cats[cat] / totalExp) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-label">
+                <span>${cat}</span>
+                <b>৳${toBanglaNumber(cats[cat])} (${toBanglaNumber(pct)}%)</b>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ expenses, dues, monthlyBudget }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'amar_shongshar_backup.json';
+      a.click();
+    }
+
+    function clearAllData() {
+      if (confirm('সাবধান! সব হিসাব মুছে যাবে। আপনি কি নিশ্চিত?')) {
+        localStorage.removeItem('shongshar_expenses');
+        localStorage.removeItem('shongshar_dues');
+        expenses = [];
+        dues = [];
+        renderAll();
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
