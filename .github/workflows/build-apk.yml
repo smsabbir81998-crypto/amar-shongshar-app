@@ -59,10 +59,20 @@ jobs:
           mkdir -p android/app/src/main/assets
           npx cap sync android
 
-      - name: Generate App Icon
+      - name: Apply logo and mic permission
         run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
+            sed -i '/<application/i \    <uses-permission android:name="android.permission.RECORD_AUDIO" />' "$MANIFEST"
+          fi
           if [ -f "resources/icon.png" ]; then
-            npx capacitor-assets generate --android || true
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp resources/icon.png "$dir/ic_launcher.png"
+                cp resources/icon.png "$dir/ic_launcher_round.png"
+                cp resources/icon.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
+              fi
+            done
           fi
 
       - name: Build Debug APK
