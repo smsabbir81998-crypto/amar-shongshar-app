@@ -27,8 +27,24 @@ jobs:
       - name: Prepare www and icon
         run: |
           mkdir -p www resources
-          cp amarsonsar.html www/index.html
-          if [ -f "Gemini_Generated_Image_154b5844ddd26eca.jpeg" ]; then
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "amarsonsar.html" ]; then
+              cp amarsonsar.html www/index.html
+            elif [ -f "index.html" ]; then
+              cp index.html www/index.html
+            else
+              HTML_FILE=$(find . -maxdepth 2 -name "*.html" | head -n 1)
+              if [ -n "$HTML_FILE" ]; then
+                cp "$HTML_FILE" www/index.html
+              else
+                echo "No HTML file found!"
+                exit 1
+              fi
+            fi
+          fi
+          if [ -f "icon.png" ]; then
+            cp icon.png resources/icon.png
+          elif [ -f "Gemini_Generated_Image_154b5844ddd26eca.jpeg" ]; then
             cp Gemini_Generated_Image_154b5844ddd26eca.jpeg resources/icon.png
           fi
 
