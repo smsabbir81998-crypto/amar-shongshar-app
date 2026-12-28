@@ -1,6 +1,5 @@
 {
   "appId": "com.smofficial.amarshongshar",
   "appName": "আমার সংসার",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
