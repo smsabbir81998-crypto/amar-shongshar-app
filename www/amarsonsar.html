@@ -902,6 +902,114 @@
     }
 
     renderAll();
-  </script>
+  </script> 
+  <script>
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  const micBtn = document.getElementById('voiceMicBtn');
+  const statusText = document.getElementById('voiceStatusText');
+  const transcriptInput = document.getElementById('voiceTranscriptInput');
+
+  function updateNetworkVoiceMode() {
+    const online = navigator.onLine;
+
+    if (!online) {
+      if (recognition && isListening) {
+        try { recognition.stop(); } catch (_) {}
+      }
+      isListening = false;
+      if (micBtn) {
+        micBtn.disabled = true;
+        micBtn.style.opacity = '0.4';
+      }
+      if (statusText) {
+        statusText.textContent = 'ইন্টারনেট অফ আছে — নিচে লিখে হিসাব দিন';
+      }
+      if (transcriptInput) {
+        transcriptInput.readOnly = false;
+        transcriptInput.placeholder = 'যেমন: আলু ৪০ টাকা';
+        transcriptInput.focus();
+      }
+      return;
+    }
+
+    if (micBtn) {
+      micBtn.disabled = false;
+      micBtn.style.opacity = '1';
+    }
+    if (transcriptInput) {
+      transcriptInput.readOnly = false;
+      transcriptInput.placeholder = 'কথা বলুন অথবা এখানে লিখুন...';
+    }
+    if (statusText) {
+      statusText.textContent = SpeechRec
+        ? 'কথা বলার জন্য মাইকে চাপ দিন'
+        : 'এই অ্যাপে ভয়েস সাপোর্ট নেই — নিচে লিখে হিসাব দিন';
+    }
+  }
+
+  function startVoiceInput() {
+    updateNetworkVoiceMode();
+    if (!navigator.onLine) return;
+
+    if (!SpeechRec) {
+      if (statusText) statusText.textContent = 'ভয়েস কাজ করছে না — নিচে লিখে সেভ করুন';
+      if (transcriptInput) transcriptInput.focus();
+      return;
+    }
+
+    try {
+      recognition = new SpeechRec();
+      recognition.lang = 'bn-BD';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        if (statusText) statusText.textContent = 'শুনছি... কথা বলুন';
+      };
+
+      recognition.onresult = (event) => {
+        let text = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          text += event.results[i][0].transcript;
+        }
+        if (transcriptInput) transcriptInput.value = text.trim();
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        if (statusText) {
+          statusText.textContent = 'ভয়েস শোনা যাচ্ছে না — বক্সে লিখে হিসাব সেভ করুন';
+        }
+        if (transcriptInput) transcriptInput.focus();
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        if (navigator.onLine && statusText) {
+          statusText.textContent = 'কথা বলার জন্য মাইকে চাপ দিন';
+        }
+      };
+
+      recognition.start();
+    } catch (_) {
+      if (statusText) {
+        statusText.textContent = 'ভয়েস চালু করা যায়নি — নিচে লিখে সেভ করুন';
+      }
+      if (transcriptInput) transcriptInput.focus();
+    }
+  }
+
+  if (micBtn) {
+    micBtn.addEventListener('click', startVoiceInput);
+  }
+
+  window.addEventListener('online', updateNetworkVoiceMode);
+  window.addEventListener('offline', updateNetworkVoiceMode);
+  document.addEventListener('DOMContentLoaded', updateNetworkVoiceMode);
+</script>
 </body>
 </html>
